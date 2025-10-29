@@ -1,0 +1,30 @@
+version: '3.8'
+services:
+  mariadb:
+    image: mariadb:latest
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: yourpassword
+      MYSQL_DATABASE: sampledb
+      MYSQL_USER: root
+      MYSQL_PASSWORD: yourpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+  migrator:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.migrate
+    volumes:
+      - ./backend/Migrations:/src/backend/Migrations
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=mariadb;Database=sampledb;User=root;Password=yourpassword;"
+      MIGRATION_NAME: InitMigration
+    depends_on:
+      - mariadb
+volumes:
+  mariadb_data:
